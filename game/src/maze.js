@@ -37,7 +37,15 @@ export function generate(vault){
   const traps=Array.from({length:vault.traps},()=>take(shuffled));
   const portals=[]; for(let i=0;i<vault.portals;i++) portals.push([take(shuffled),take(shuffled)]);
   const wardens=Array.from({length:vault.guardians},(_,i)=>take(byFar.slice(Math.floor(byFar.length*0.3)+i*7)));
-  return { g, cols, rows, start:[1,1], gate, keys, gems, traps, portals, wardens, dist };
+  // v2: air vents (+time), current tiles (push in a fixed direction) and one
+  // hidden relic per vault, all on real floor tiles away from the start.
+  const vents=Array.from({length:vault.vents||0},()=>take(shuffled));
+  const currents=Array.from({length:vault.currents||0},()=>{ const [x,y]=take(shuffled);
+    const open=dirs.filter(([dx,dy])=>g[y+dy]?.[x+dx]===0);
+    const [dx,dy]=open.length?open[Math.floor(rand()*open.length)]:[1,0];
+    return { x, y, dx, dy }; });
+  const relic=take(byFar.slice(Math.floor(byFar.length*0.55),Math.floor(byFar.length*0.85)));
+  return { g, cols, rows, start:[1,1], gate, keys, gems, traps, portals, wardens, vents, currents, relic, dist };
 }
 export function bfs(g,cols,rows,sx,sy){
   const d=Array.from({length:rows},()=>Array(cols).fill(-1)); const q=[[sx,sy]]; d[sy][sx]=0;
